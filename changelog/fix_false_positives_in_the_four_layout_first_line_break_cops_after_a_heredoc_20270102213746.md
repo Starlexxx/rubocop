@@ -1,0 +1,1 @@
+* [#16653](https://github.com/rubocop/rubocop/pull/16653): Fix false positives in `Layout/FirstArrayElementLineBreak`, `Layout/FirstHashElementLineBreak`, `Layout/FirstMethodArgumentLineBreak`, and `Layout/FirstMethodParameterLineBreak` after a heredoc opener. ([@Starlexxx][])

@@ -19,6 +19,16 @@ RSpec.describe RuboCop::Cop::Layout::FirstMethodParameterLineBreak, :config do
     RUBY
   end
 
+  it 'does not register an offense after a heredoc opener' do
+    expect_no_offenses(<<~RUBY)
+      foo(<<~A) { def bar(a,
+        text
+      A
+        b)
+      end }
+    RUBY
+  end
+
   it 'registers an offense and corrects params on first line of singleton method' do
     expect_offense(<<~RUBY)
       def self.foo(bar,

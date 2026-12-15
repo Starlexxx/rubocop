@@ -15,6 +15,15 @@ RSpec.describe RuboCop::Cop::Layout::FirstHashElementLineBreak, :config do
     RUBY
   end
 
+  it 'does not register an offense after a heredoc opener' do
+    expect_no_offenses(<<~RUBY)
+      foo(<<~A, { a: 1,
+        text
+      A
+        b: 2 })
+    RUBY
+  end
+
   it 'registers an offense and corrects hash nested in a method call' do
     expect_offense(<<~RUBY)
       method({ foo: 1,

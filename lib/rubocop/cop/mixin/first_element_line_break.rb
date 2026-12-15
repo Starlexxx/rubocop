@@ -5,6 +5,8 @@ module RuboCop
     # Common functionality for checking for a line break before the first
     # element in a multi-line collection.
     module FirstElementLineBreak
+      include HeredocLines
+
       private
 
       def check_method_line_break(node, children, ignore_last: false)
@@ -30,8 +32,14 @@ module RuboCop
 
         max_line = last_line(children, ignore_last: ignore_last)
         return if line == max_line
+        return if heredoc_opened_before?(min)
 
         add_offense(min) { |corrector| EmptyLineCorrector.insert_before(corrector, min) }
+      end
+
+      def heredoc_opened_before?(element)
+        range = element.source_range
+        heredocs_by_line[range.line]&.any? { |str| str.source_range.end_pos <= range.begin_pos }
       end
 
       def first_by_line(nodes)

@@ -17,6 +17,15 @@ RSpec.describe RuboCop::Cop::Layout::FirstArrayElementLineBreak, :config do
              :b]
       RUBY
     end
+
+    it 'does not register an offense after a heredoc opener' do
+      expect_no_offenses(<<~RUBY)
+        foo(<<~A, [1,
+          text
+        A
+          2])
+      RUBY
+    end
   end
 
   context 'word arrays' do
