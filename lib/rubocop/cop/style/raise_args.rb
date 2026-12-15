@@ -60,6 +60,10 @@ module RuboCop
           [Style::TrailingCommaInArguments]
         end
 
+        def on_new_investigation
+          @heredocs = nil
+        end
+
         def on_send(node)
           return unless node.command?(:raise) || node.command?(:fail)
 
@@ -193,6 +197,7 @@ module RuboCop
         def correct_raise(node)
           opposite_style_detected
           return if inside_corrected_raise?(node)
+          return if outer_heredoc_body_inside?(node)
 
           yield
           ignore_node(node)
@@ -200,6 +205,19 @@ module RuboCop
 
         def inside_corrected_raise?(node)
           node.each_ancestor(:send).any? { |ancestor| ignored_node?(ancestor) }
+        end
+
+        def outer_heredoc_body_inside?(node)
+          return false if node.single_line?
+
+          range = node.source_range
+          heredocs.any? do |str|
+            !range.contains?(str.source_range) && range.contains?(str.loc.heredoc_end)
+          end
+        end
+
+        def heredocs
+          @heredocs ||= processed_source.ast.each_node(:any_str).select(&:heredoc?)
         end
 
         def use_new_method?(first_arg)
