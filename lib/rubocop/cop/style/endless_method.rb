@@ -134,6 +134,7 @@ module RuboCop
         include LineLengthHelp
         include EndlessMethodRewriter
         include EndlessMethodBodyHelp
+        include RangeHelp
         extend TargetRubyVersion
         extend AutoCorrector
 
@@ -264,10 +265,6 @@ module RuboCop
           return false if !node.endless? && node.single_line?
 
           heredoc_open_before?(signature_end(node))
-        end
-
-        def signature_end(node)
-          node.arguments.any? ? node.arguments.source_range.end : node.loc.name.end
         end
 
         def correct_to_endless(corrector, node)

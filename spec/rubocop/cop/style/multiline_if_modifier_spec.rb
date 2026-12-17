@@ -19,6 +19,44 @@ RSpec.describe RuboCop::Cop::Style::MultilineIfModifier, :config do
       RUBY
     end
 
+    it 'does not move the condition after a heredoc opener on the same line' do
+      expect_offense(<<~RUBY)
+        emit(<<~TEXT); rows.map do |row|
+                       ^^^^^^^^^^^^^^^^^ Favor a normal if-statement over a modifier clause in a multiline statement.
+          text
+        TEXT
+          row.name
+        end if condition
+      RUBY
+
+      expect_no_corrections
+    end
+
+    it 'corrects a body that starts with a heredoc' do
+      expect_offense(<<~RUBY)
+        def run
+          <<~TEXT.lines.map do |l|
+          ^^^^^^^^^^^^^^^^^^^^^^^^ Favor a normal if-statement over a modifier clause in a multiline statement.
+            text
+          TEXT
+            l
+          end if cond
+        end
+      RUBY
+
+      expect_correction(<<~RUBY)
+        def run
+          if cond
+            <<~TEXT.lines.map do |l|
+              text
+            TEXT
+              l
+            end
+          end
+        end
+      RUBY
+    end
+
     it 'allows a one liner' do
       expect_no_offenses(<<~RUBY)
         run if cond

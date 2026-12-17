@@ -36,6 +36,7 @@ module RuboCop
       class SingleLineMethods < Base
         include Alignment
         include EndlessMethodBodyHelp
+        include RangeHelp
         extend AutoCorrector
 
         MSG = 'Avoid single-line method definitions.'
