@@ -89,7 +89,14 @@ module RuboCop
         METHODS = CONVERSION_METHOD_CLASS_MAPPING.keys.map(&:inspect).join(' ')
 
         def self.autocorrect_incompatible_with
-          [Style::MethodCallWithArgsParentheses, Style::NestedParenthesizedCalls]
+          [
+            Lint::AmbiguousOperator,
+            Style::AndOr,
+            Style::MethodCallWithArgsParentheses,
+            Style::NestedParenthesizedCalls,
+            Style::RedundantInterpolation,
+            Style::TernaryParentheses
+          ]
         end
 
         # @!method to_method(node)

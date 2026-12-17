@@ -1,0 +1,1 @@
+* [#16681](https://github.com/rubocop/rubocop/pull/16681): Fix invalid autocorrection of symbol block passes by `Lint/NumberConversion` with `Lint/AmbiguousOperator`, `Style/AndOr`, `Style/RedundantInterpolation`, or `Style/TernaryParentheses`. ([@Starlexxx][])

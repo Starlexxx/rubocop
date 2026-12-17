@@ -1336,6 +1336,56 @@ RSpec.describe 'RuboCop::CLI --autocorrect', :isolated_environment do # rubocop:
     RUBY
   end
 
+  it 'corrects `Lint/NumberConversion` with `Lint/AmbiguousOperator`' do
+    create_file('example.rb', <<~RUBY)
+      obj.map &:to_i
+    RUBY
+
+    expect(cli.run([
+                     '--autocorrect-all', '--only',
+                     'Lint/NumberConversion,Lint/AmbiguousOperator'
+                   ])).to eq(0)
+    expect(File.read('example.rb')).to eq(<<~RUBY)
+      obj.map { |i| Integer(i, 10) }
+    RUBY
+  end
+
+  it 'corrects `Lint/NumberConversion` with `Style/AndOr`' do
+    create_file('example.rb', <<~RUBY)
+      foo if x and y.map &:to_f
+    RUBY
+
+    expect(cli.run(['-A', '--only', 'Lint/NumberConversion,Style/AndOr'])).to eq(0)
+    expect(File.read('example.rb')).to eq(<<~RUBY)
+      foo if x && y.map { |i| Float(i) }
+    RUBY
+  end
+
+  it 'corrects `Lint/NumberConversion` with `Style/RedundantInterpolation`' do
+    create_file('example.rb', <<~'RUBY')
+      "#{obj.map &:to_i}"
+    RUBY
+
+    expect(cli.run([
+                     '--autocorrect-all', '--only',
+                     'Lint/NumberConversion,Style/RedundantInterpolation'
+                   ])).to eq(0)
+    expect(File.read('example.rb')).to eq(<<~RUBY)
+      (obj.map { |i| Integer(i, 10) }).to_s
+    RUBY
+  end
+
+  it 'corrects `Lint/NumberConversion` with `Style/TernaryParentheses`' do
+    create_file('example.rb', <<~RUBY)
+      x = (y.map &:to_f) ? 1 : 2
+    RUBY
+
+    expect(cli.run(['-A', '--only', 'Lint/NumberConversion,Style/TernaryParentheses'])).to eq(0)
+    expect(File.read('example.rb')).to eq(<<~RUBY)
+      x = y.map { |i| Float(i) } ? 1 : 2
+    RUBY
+  end
+
   it 'corrects `Style/CombinableLoops` with `Layout/RedundantLineBreak`' do
     create_file('.rubocop.yml', <<~YAML)
       Layout/RedundantLineBreak:
